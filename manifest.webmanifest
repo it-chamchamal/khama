@@ -1,0 +1,20 @@
+{
+  "name": "خامە — مەلزەمە و دەفتەری دیجیتاڵ",
+  "short_name": "خامە",
+  "description": "ئەپێکی بێبەرامبەر بۆ نووسین بە قەڵەم لەسەر مەلزەمە و دەفتەری دیجیتاڵ، بۆ خوێندکارانی زانکۆ و پەیمانگا.",
+  "lang": "ckb",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2346d8",
+  "theme_color": "#2346d8",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
