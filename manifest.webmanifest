@@ -1,20 +1,30 @@
 {
-  "name": "خامە — مەلزەمە و دەفتەری دیجیتاڵ",
+  "name": "خامە",
   "short_name": "خامە",
-  "description": "ئەپێکی بێبەرامبەر بۆ نووسین بە قەڵەم لەسەر مەلزەمە و دەفتەری دیجیتاڵ، بۆ خوێندکارانی زانکۆ و پەیمانگا.",
+  "description": "ئەپێکی بێبەرامبەر بۆ نووسین لەسەر مەلزەمە و دەفتەری دیجیتاڵ بۆ خوێندکاران.",
   "lang": "ckb",
   "dir": "rtl",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#2346d8",
+  "background_color": "#f4f3ef",
   "theme_color": "#2346d8",
-  "categories": ["education", "productivity"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        { "name": "files", "accept": ["application/pdf", ".pdf", "application/octet-stream", ".khama"] }
+      ]
+    }
+  },
+  "file_handlers": [
+    { "action": "./", "accept": { "application/pdf": [".pdf"], "application/x-khama": [".khama"] } }
   ]
 }
