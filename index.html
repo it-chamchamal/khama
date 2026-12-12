@@ -220,7 +220,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </div>
 
 <style>
-#ed{overscroll-behavior:none;position:fixed;inset:0;display:flex;flex-direction:column;background:var(--desk);z-index:5}
+#ed{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;position:fixed;inset:0;display:flex;flex-direction:column;background:var(--desk);z-index:5}
 .bar{display:flex;align-items:center;gap:2px;padding:calc(6px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 1px 6px rgba(20,30,80,.05);position:relative;z-index:2}
 .bar .ib{color:var(--mut)}.bar .ib:hover{color:var(--ink)}
 #tabs{flex:1;display:flex;gap:4px;padding:0 4px}
@@ -260,7 +260,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .pg .live{touch-action:var(--ta,none);cursor:crosshair}
 .pg .ou,.pg .oo{position:absolute;inset:0;pointer-events:none}.pg .ou{overflow:hidden}
 .ou img{position:absolute;display:block;object-fit:fill}
-.oo .tx{position:absolute;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.55em;outline:none;font-family:Vazirmatn,"Noto Sans Arabic",Tahoma,sans-serif}
+.oo .tx{-webkit-user-select:text;user-select:text;position:absolute;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.55em;outline:none;font-family:Vazirmatn,"Noto Sans Arabic",Tahoma,sans-serif}
 #ed.t-text .oo .tx{pointer-events:auto;cursor:text;box-shadow:0 0 0 1px rgba(35,70,216,.35)}
 #ed.t-text .oo .tx:focus{box-shadow:0 0 0 2px #2346d8;background:rgba(255,255,255,.7)}
 .oo .nt,.oo .au{position:absolute;pointer-events:auto;width:max(28px,calc(var(--W) * 40 / 1000));height:max(28px,calc(var(--W) * 40 / 1000));border:0;border-radius:4px;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.25);padding:0;display:grid;place-items:center}
@@ -595,7 +595,7 @@ async function loadDocs(){
  docs=(await store.all()).sort((a,b)=>((b.pin?1:0)-(a.pin?1:0))||b.updated-a.updated);
 }
 const live=()=>docs.filter(d=>!d.trashed);
-const GUIDE_V=2;
+const GUIDE_V=3;
 async function addGuide(){if(!pdfjs)return null;try{const r=await fetch('guide/khama-guide.pdf');if(!r.ok)return null;const bytes=await r.arrayBuffer();
  const pdf=await pdfjs.getDocument({...PDFOPT,data:new Uint8Array(bytes.slice(0))}).promise,fid=uid(),pages=[];
  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1});pages.push({id:uid(),src:'pdf',f:fid,n,w:vp.width,h:vp.height})}
