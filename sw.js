@@ -1,9 +1,12 @@
 // خامە — service worker
-// هەر جارێک فایلەکانی ئەپەکە دەگۆڕیت، ژمارەی وەشانی خوارەوە زیاد بکە (بۆ نموونە khama-v2).
-const VERSION = 'khama-v5';
+// هەر جارێک فایلەکانی ئەپەکە دەگۆڕیت، ژمارەی وەشانی خوارەوە زیاد بکە (بۆ نموونە khama-v7).
+const VERSION = 'khama-v6';
+const SHARE = 'khama-share';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js',
+  'lib/standard_fonts/LiberationSans-Regular.ttf',
+  'guide/khama-guide.pdf',
   'fonts/Vazirmatn-Regular.woff2', 'fonts/Vazirmatn-SemiBold.woff2', 'fonts/Vazirmatn-ExtraBold.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/telegram.png'
 ];
@@ -15,29 +18,69 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== SHARE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
+// Only keep real, successful answers from our own site (never a 404 page or a redirect).
+const good = res => res && res.ok && res.type === 'basic';
+
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  // Pages: try the network first so updates arrive, fall back to the saved copy offline.
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(VERSION).then(c => c.put('index.html', copy));
-        return res;
-      }).catch(() => caches.match('index.html'))
-    );
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  // "Share → خامە" on Android: keep the files for a moment, then open the app, which picks them up.
+  if (req.method === 'POST' && url.pathname.endsWith('/share-target')) {
+    e.respondWith((async () => {
+      try {
+        const form = await req.formData();
+        const files = form.getAll('files').filter(f => f && typeof f !== 'string');
+        await caches.delete(SHARE);
+        const c = await caches.open(SHARE);
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          await c.put(new Request('./share-file/' + i), new Response(f, {
+            headers: { 'content-type': f.type || 'application/octet-stream', 'x-name': encodeURIComponent(f.name || 'file') }
+          }));
+        }
+      } catch (err) {}
+      return Response.redirect(new URL('./?share=1', self.registration.scope).href, 303);
+    })());
     return;
   }
+
+  if (req.method !== 'GET') return;
+
+  // Pages: network first so updates arrive. Offline, or after 3 seconds on a slow connection, use the saved copy.
+  if (req.mode === 'navigate') {
+    let saving = null;
+    const net = fetch(req).then(res => {
+      if (good(res)) {
+        const copy = res.clone();
+        saving = caches.open(VERSION).then(c => c.put('index.html', copy));
+      }
+      return res;
+    });
+    // Keep the worker alive until the new copy is saved, even when the old copy was shown first.
+    e.waitUntil(net.then(() => saving).catch(() => {}));
+    e.respondWith((async () => {
+      const cached = await caches.match('index.html');
+      if (!cached) return net;
+      const slow = new Promise(r => setTimeout(() => r(cached), 3000));
+      return Promise.race([net.catch(() => cached), slow]);
+    })());
+    return;
+  }
+
   // Everything else: saved copy first, network if missing.
   e.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+      if (good(res)) {
+        const copy = res.clone();
+        e.waitUntil(caches.open(VERSION).then(c => c.put(req, copy)));
+      }
       return res;
     }))
   );
