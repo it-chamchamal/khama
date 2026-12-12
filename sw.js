@@ -1,6 +1,6 @@
 // خامە — service worker
-// هەر جارێک فایلەکانی ئەپەکە دەگۆڕیت، ژمارەی وەشانی خوارەوە زیاد بکە (بۆ نموونە khama-v7).
-const VERSION = 'khama-v6';
+// هەر جارێک فایلەکانی ئەپەکە دەگۆڕیت، ژمارەی وەشانی خوارەوە زیاد بکە (بۆ نموونە khama-v9).
+const VERSION = 'khama-v8';
 const SHARE = 'khama-share';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
