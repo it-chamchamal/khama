@@ -595,8 +595,8 @@ async function loadDocs(){
  docs=(await store.all()).sort((a,b)=>((b.pin?1:0)-(a.pin?1:0))||b.updated-a.updated);
 }
 const live=()=>docs.filter(d=>!d.trashed);
-const GUIDE_V=3;
-async function addGuide(){if(!pdfjs)return null;try{const r=await fetch('guide/khama-guide.pdf');if(!r.ok)return null;const bytes=await r.arrayBuffer();
+const GUIDE_V=4;
+async function addGuide(){if(!pdfjs)return null;try{const r=await fetch('guide/khama-guide.pdf?v='+GUIDE_V,{cache:'no-cache'});if(!r.ok)return null;const bytes=await r.arrayBuffer();
  const pdf=await pdfjs.getDocument({...PDFOPT,data:new Uint8Array(bytes.slice(0))}).promise,fid=uid(),pages=[];
  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1});pages.push({id:uid(),src:'pdf',f:fid,n,w:vp.width,h:vp.height})}
  const d=baseDoc({title:'ڕێبەری بەکارهێنانی خامە',kind:'pdf',pages,files:[fid],pin:true,guide:true,updated:Date.now()+1});
