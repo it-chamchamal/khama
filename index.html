@@ -386,8 +386,23 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #toast{position:fixed;bottom:130px;inset-inline:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#17181d;color:#fff;padding:12px 18px;border-radius:12px;z-index:40;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #timer{position:fixed;top:calc(64px + env(safe-area-inset-top));inset-inline-end:14px;z-index:15;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:min(300px,calc(100% - 28px))}
 .tmh{display:flex;align-items:center}.tmh b{flex:1;font-size:15px}
-#tmv{font-size:44px;font-weight:800;text-align:center;line-height:1.2;margin:4px 0;font-variant-numeric:tabular-nums}
+#tmv{direction:ltr;font-size:44px;font-weight:800;text-align:center;line-height:1.2;margin:4px 0;font-variant-numeric:tabular-nums}
 .tmp,.tmr{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#timer{width:min(330px,calc(100% - 28px))!important}
+#tmph{text-align:center;font-size:13px;font-weight:600;margin-top:4px}
+#tmph b{display:inline-block;padding:2px 12px;border-radius:12px;background:rgba(35,70,216,.12);color:var(--band)}
+#timer.brk #tmph b{background:rgba(10,143,91,.14);color:#0a8f5b}
+#timer.brk #tmv{color:#0a8f5b}
+.tmbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:2px 4px 6px}
+.tmbar i{display:block;height:100%;width:0;background:var(--band);transition:width .5s linear}
+#timer.brk .tmbar i{background:#0a8f5b}
+.tmrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tmrow>span{flex:none;width:52px;font-size:13px;color:var(--mut);font-weight:600}
+.tmrow .tmp{margin:0;justify-content:flex-start;flex-wrap:nowrap;gap:4px}
+.tmrow .chip2{min-height:34px;padding:0 10px;font-size:13px}
+.tmauto{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:10px 2px 2px;cursor:pointer}
+.tmauto input{width:18px;height:18px}
+.tmr .btn{min-height:40px;padding:0 12px}
 #sbody .th{margin-bottom:12px}
 #sbody .thb{display:block;width:100%;border:2px solid transparent;border-radius:6px;padding:0;background:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 #sbody .th.on .thb{border-color:var(--band)}
@@ -410,9 +425,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div id="toast" role="status" hidden></div>
 <div id="timer" hidden role="dialog" aria-label="کاتژمێری خوێندن">
  <div class="tmh"><b>کاتژمێری خوێندن</b><button class="ib sm" id="tmX" data-ic="x" aria-label="داخستن"></button></div>
+ <div id="tmph"></div>
  <div id="tmv">٢٥:٠٠</div>
- <div class="tmp"><button class="chip2" data-min="25">٢٥ خولەک</button><button class="chip2" data-min="50">٥٠ خولەک</button><button class="chip2" data-min="5">٥ پشوو</button><button class="chip2" data-min="15">١٥ پشوو</button></div>
- <div class="tmr"><button class="btn pri" id="tmGo">دەستپێکردن</button><button class="btn" id="tmRe">سفرکردنەوە</button></div>
+ <div class="tmbar"><i id="tmfill"></i></div>
+ <div class="tmrow"><span>خوێندن</span><div class="tmp" data-kind="study"><button class="chip2" data-min="25">٢٥</button><button class="chip2" data-min="45">٤٥</button><button class="chip2" data-min="50">٥٠</button><button class="chip2" data-min="0">دڵخواز</button></div></div>
+ <div class="tmrow"><span>پشوو</span><div class="tmp" data-kind="brk"><button class="chip2" data-min="5">٥</button><button class="chip2" data-min="10">١٠</button><button class="chip2" data-min="15">١٥</button><button class="chip2" data-min="0">دڵخواز</button></div></div>
+ <label class="tmauto"><input type="checkbox" id="tmAuto"> دوای خوێندن، پشوو خۆی دەست پێبکات</label>
+ <div class="tmr"><button class="btn pri" id="tmGo">دەستپێکردن</button><button class="btn" id="tmSkip">پەڕینەوە</button><button class="btn" id="tmRe">سفرکردنەوە</button></div>
 </div>
 <input id="pick" type="file" accept="application/pdf,.pdf,.khama" multiple hidden>
 <input id="pickIns" type="file" accept="application/pdf,.pdf" hidden>
@@ -1329,20 +1348,40 @@ document.addEventListener('keydown',e=>{
  if(k==='pagedown')go(curIdx+1);if(k==='pageup')go(curIdx-1)});
 
 /* ================= timer & settings ================= */
-const T={len:1500,left:1500,run:false,iv:0,end:0,ac:null,brk:false};
-function tmRender(){const m=Math.floor(T.left/60),s=T.left%60;$('#tmv').textContent=kn(String(m).padStart(2,'0'))+':'+kn(String(s).padStart(2,'0'));$('#tmGo').textContent=T.run?'وەستان':'دەستپێکردن';$$('#timer [data-min]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.min*60===T.len))}
-function toggleTimer(){$('#timer').hidden=!$('#timer').hidden;tmRender()}
+// Pomodoro: a study length and a break length are chosen separately; after studying, the break follows.
+const T={mode:'study',len:1500,left:1500,run:false,iv:0,end:0,ac:null,round:1};
+const tmCfg=()=>{S.tm=S.tm||{study:25,brk:5,auto:true};return S.tm};
+function tmSet(mode){const c=tmCfg();T.mode=mode;T.len=T.left=(mode==='brk'?c.brk:c.study)*60;tmRender()}
+function tmRender(){const c=tmCfg(),m=Math.floor(T.left/60),s=T.left%60,brk=T.mode==='brk';
+ $('#tmv').textContent=kn(String(m).padStart(2,'0'))+':'+kn(String(s).padStart(2,'0'));
+ $('#timer').classList.toggle('brk',brk);
+ $('#tmph').innerHTML=`<b>${brk?'کاتی پشوو':'کاتی خوێندن'} · بازنەی ${kn(T.round)}</b>`;
+ $('#tmfill').style.width=(T.len?(1-T.left/T.len)*100:0)+'%';
+ $('#tmGo').textContent=T.run?'وەستان':T.left<T.len?'بەردەوامبوون':brk?'دەستپێکردنی پشوو':'دەستپێکردن';
+ $('#tmSkip').textContent=brk?'گەڕانەوە بۆ خوێندن':'چوون بۆ پشوو';
+ const mark=(kind,val)=>$$(`#timer .tmp[data-kind="${kind}"] .chip2`).forEach(b=>{const v=+b.dataset.min,std=[25,45,50,5,10,15].includes(val);b.setAttribute('aria-pressed',v?v===val:!std);if(!v)b.textContent=std?'دڵخواز':kn(val)+' ✎'});
+ mark('study',c.study);mark('brk',c.brk);$('#tmAuto').checked=c.auto!==false}
+function toggleTimer(){$('#timer').hidden=!$('#timer').hidden;if(!T.run&&T.left===T.len)tmSet(T.mode);else tmRender()}
 $('#tmBtn').onclick=toggleTimer;$('#tmX').onclick=()=>$('#timer').hidden=true;
-$('#timer').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(b&&!T.run){T.len=T.left=+b.dataset.min*60;T.brk=b.textContent.includes('پشوو');tmRender()}});
-$('#tmGo').onclick=()=>{if(T.run){T.run=false;clearInterval(T.iv);T.left=Math.max(0,Math.round((T.end-Date.now())/1000));tmRender();return}
- try{T.ac=T.ac||new(window.AudioContext||window.webkitAudioContext)();T.ac.resume()}catch(e){}if(T.left<=0)T.left=T.len;T.run=true;T.end=Date.now()+T.left*1000;T.iv=setInterval(tmTick,500);tmRender()};
-$('#tmRe').onclick=()=>{T.run=false;clearInterval(T.iv);T.left=T.len;tmRender()};
+$('#timer').addEventListener('click',async e=>{const b=e.target.closest('[data-min]');if(!b)return;const kind=b.closest('.tmp').dataset.kind,c=tmCfg();
+ let v=+b.dataset.min;if(!v){const r=await ask(kind==='brk'?'کاتی پشووی دڵخواز':'کاتی خوێندنی دڵخواز',[{id:'m',type:'number',label:'چەند خولەک؟ (١ تا ١٨٠)',value:kind==='brk'?c.brk:c.study,min:1,max:180}],'باشە');if(!r)return;v=Math.max(1,Math.min(180,parseInt(r.m)||0));if(!v)return}
+ c[kind]=v;saveMeta();
+ // Changing the length of the part that is running now only takes effect when it is stopped.
+ if(!T.run&&(T.mode==='brk')===(kind==='brk'))tmSet(T.mode);else tmRender()});
+$('#tmAuto').addEventListener('change',e=>{tmCfg().auto=e.target.checked;saveMeta()});
+function tmStart(){try{T.ac=T.ac||new(window.AudioContext||window.webkitAudioContext)();T.ac.resume()}catch(e){}if(T.left<=0)T.left=T.len;T.run=true;T.end=Date.now()+T.left*1000;clearInterval(T.iv);T.iv=setInterval(tmTick,500);tmRender()}
+function tmStop(){T.run=false;clearInterval(T.iv);T.left=Math.max(0,Math.round((T.end-Date.now())/1000));tmRender()}
+$('#tmGo').onclick=()=>T.run?tmStop():tmStart();
+$('#tmRe').onclick=()=>{T.run=false;clearInterval(T.iv);T.round=1;tmSet('study')};
+$('#tmSkip').onclick=()=>{const was=T.run;T.run=false;clearInterval(T.iv);if(T.mode==='brk'){T.round++;tmSet('study')}else tmSet('brk');if(was)tmStart()};
 function tmTick(){T.left=Math.max(0,Math.round((T.end-Date.now())/1000));tmRender();if(T.left<=0){T.run=false;clearInterval(T.iv);tmDone()}}
 function tmDone(){beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}$('#timer').hidden=false;
- // Only study sessions count towards today's minutes; breaks don't.
- if(T.brk)toast('پشووەکە تەواو بوو! با دەست بکەینەوە بە خوێندن.');
- else{toast('کاتەکە تەواو بوو! ماندوو نەبیت.');const t=today();S.mins[t]=(S.mins[t]||0)+Math.round(T.len/60);const ks=Object.keys(S.mins).sort();while(ks.length>60)delete S.mins[ks.shift()];markDay()}
- saveMeta();if(!$('#lib').hidden)renderLib();T.left=T.len;tmRender()}
+ if(T.mode==='brk'){toast('پشووەکە تەواو بوو! با دەست بکەینەوە بە خوێندن.');T.round++;tmSet('study')}
+ else{
+  // Only study time counts towards today's minutes and the reading streak.
+  const t=today();S.mins[t]=(S.mins[t]||0)+Math.round(T.len/60);const ks=Object.keys(S.mins).sort();while(ks.length>60)delete S.mins[ks.shift()];markDay();saveMeta();if(!$('#lib').hidden)renderLib();
+  tmSet('brk');if(tmCfg().auto!==false){toast(`ماندوو نەبیت! ئێستا ${kn(tmCfg().brk)} خولەک پشوو بدە.`);tmStart()}else toast('کاتی خوێندن تەواو بوو! کە ئامادە بوویت، پشووەکە دەست پێبکە.')}};
+
 function beep(){const ac=T.ac;if(!ac)return;try{for(let i=0;i<3;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);const t0=ac.currentTime+i*.35;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.3,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.25);o.start(t0);o.stop(t0+.3)}}catch(e){}}
 async function settings(){let est='',pers=false;try{const e=await navigator.storage.estimate();est=`ئێستا ${kn((e.usage/1048576).toFixed(1))} MB بەکارهاتووە. `}catch(x){}try{pers=await navigator.storage.persisted()}catch(x){}
  const v=await ask('ڕێکخستنەکان',[{id:'turn',type:'select',label:'گۆڕینی پەڕە',value:S.set.turn,options:[['v','ستوونی (هاتنە خوارەوە)'],['h','ئاسۆیی (وەک کتێب)']]},{id:'side',type:'select',label:'شوێنی شریتی لاوەکی',value:S.set.side,options:[['right','لای ڕاست'],['left','لای چەپ']]},{id:'po',type:'select',label:'تەنها قەڵەم',value:S.set.po,options:[['auto','خۆکار (کاتێک قەڵەم بناسرێتەوە)'],['on','هەمیشە چالاک'],['off','هەرگیز']]},{type:'note',label:est+(pers?'هەڵگرتنی هەمیشەیی چالاکە.':'وێبگەڕ لەوانەیە کاتێک شوێن کەم بێت داتاکان بسڕێتەوە. «هەڵگرتنی هەمیشەیی» چالاک بکە.')},{type:'html',html:'<p>گەشەپێدەر: <b>شێروان</b> · <a href="https://t.me/sherwan25" target="_blank" rel="noopener">پەیوەندی بکە بە گەشەپێدەرەوە</a></p>'}],'پاشەکەوت',{extra:[['bk','باکئەپ'],...(pers?[]:[['persist','هەڵگرتنی هەمیشەیی']])]});
