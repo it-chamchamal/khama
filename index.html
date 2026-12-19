@@ -280,7 +280,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ou img{position:absolute;display:block;object-fit:fill}
 .oo .txm{display:none;position:absolute;z-index:2;pointer-events:auto;width:30px;height:30px;margin-top:-34px;border:0;border-radius:9px;background:#2346d8;color:#fff;place-items:center;cursor:move;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0}
 .oo .txm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#ed.t-text .oo .txm{display:grid}
+.oo .txd,.oo .txr{display:none;position:absolute;z-index:2;pointer-events:auto;width:30px;height:30px;border:0;border-radius:9px;color:#fff;place-items:center;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0}
+.oo .txd{background:#d93a3a;margin:-34px 0 0 34px;cursor:pointer}
+.oo .txr{background:#2346d8;margin:4px 0 0 -15px;cursor:nesw-resize}
+.oo .txd svg,.oo .txr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#ed.t-text .oo .txm,#ed.t-text .oo .txd,#ed.t-text .oo .txr{display:grid}
 .oo .tx{-webkit-user-select:text;user-select:text;position:absolute;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.55em;outline:none;font-family:Vazirmatn,"Noto Sans Arabic",Tahoma,sans-serif}
 #ed.t-text .oo .tx{pointer-events:auto;cursor:text;box-shadow:0 0 0 1px rgba(35,70,216,.35)}
 #ed.t-text .oo .tx:focus{box-shadow:0 0 0 2px #2346d8;background:rgba(255,255,255,.7)}
@@ -899,11 +903,15 @@ function renderObjs(o){
  const list=o.view.doc.objs[o.pg.id]||[],r=o.pg.w/o.pg.h,pos=b=>`left:${b.x/10}%;top:${b.y*r/10}%`;
  o.ou.innerHTML=list.filter(b=>b.t==='img').map(b=>`<img data-id="${esc(b.id)}" alt="" style="${pos(b)};width:${b.w/10}%;height:${b.h*r/10}%">`).join('');
  o.ou.querySelectorAll('img').forEach(im=>{const b=list.find(x=>x.id===im.dataset.id);if(b)urlFor(b.blob).then(u=>{if(u)im.src=u})});
- o.oo.innerHTML=list.filter(b=>b.t!=='img').map(b=>b.t==='text'?`<div class="tx" data-id="${esc(b.id)}" dir="auto" style="${pos(b)};width:${b.w/10}%;font-size:calc(var(--W) * ${+b.size||22} / 1000);color:${col(b.c)}"></div>`:b.t==='note'?`<button class="nt" data-id="${esc(b.id)}" style="${pos(b)};background:${col(b.c)}" aria-label="تێبینی" title="تێبینی"></button>`:b.t==='tape'?`<button class="tp" data-id="${esc(b.id)}" style="${pos(b)};width:${b.w/10}%;height:${b.h*r/10}%;background-color:${col(b.c)}" aria-label="شاردنەوە، کرتە بکە بۆ پیشاندان"></button>`:`<button class="au" data-id="${esc(b.id)}" style="${pos(b)}" aria-label="دەنگ" title="${esc(b.name||'دەنگ')}">${svg('mic')}</button>`).join('');
+ o.oo.innerHTML=list.filter(b=>b.t!=='img').map(b=>b.t==='text'?`<div class="tx" data-id="${esc(b.id)}" dir="auto" style="${pos(b)};width:${b.w/10}%;${b.h?`min-height:${b.h*r/10}%;`:''}font-size:calc(var(--W) * ${+b.size||22} / 1000);color:${col(b.c)}"></div>`:b.t==='note'?`<button class="nt" data-id="${esc(b.id)}" style="${pos(b)};background:${col(b.c)}" aria-label="تێبینی" title="تێبینی"></button>`:b.t==='tape'?`<button class="tp" data-id="${esc(b.id)}" style="${pos(b)};width:${b.w/10}%;height:${b.h*r/10}%;background-color:${col(b.c)}" aria-label="شاردنەوە، کرتە بکە بۆ پیشاندان"></button>`:`<button class="au" data-id="${esc(b.id)}" style="${pos(b)}" aria-label="دەنگ" title="${esc(b.name||'دەنگ')}">${svg('mic')}</button>`).join('');
  // A blue handle above each typed text (in Text mode) drags it anywhere on the page.
- if(o.view.main)o.oo.insertAdjacentHTML('beforeend',list.filter(b=>b.t==='text').map(b=>`<button class="txm" data-mv="${esc(b.id)}" style="${pos(b)}" aria-label="جوڵاندنی دەق" title="ڕایبکێشە بۆ جوڵاندن"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>`).join(''));
+ if(o.view.main)o.oo.insertAdjacentHTML('beforeend',list.filter(b=>b.t==='text').map(b=>`<button class="txm" data-mv="${esc(b.id)}" style="${pos(b)}" aria-label="جوڵاندنی دەق" title="ڕایبکێشە بۆ جوڵاندن"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>`
+  // Red × deletes the text; the corner handle drags to make the box wider/narrower and taller.
+  +`<button class="txd" data-del="${esc(b.id)}" style="${pos(b)}" aria-label="سڕینەوەی دەق" title="سڕینەوە"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`
+  +`<button class="txr" data-rs="${esc(b.id)}" style="left:${b.x/10}%" aria-label="گەورە و بچووککردنی دەق" title="ڕایبکێشە بۆ گۆڕینی قەبارە"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M5 19h7M5 19v-7"/></svg></button>`).join(''));
  const ed=o.view.main&&tool==='text';
  o.oo.querySelectorAll('.tx').forEach(el=>{const b=list.find(x=>x.id===el.dataset.id);el.textContent=b?b.text:'';el.contentEditable=ed?'true':'false'});
+ placeTxr(o);
 }
 const pageO=pid=>V&&V.pe.find(o=>o.pg.id===pid);
 const oOf=el=>{const p=el.closest('.pg');if(!p)return null;const v=p.closest('#spPages')?SV:V;return v&&v.pe[+p.dataset.i]};
@@ -1207,6 +1215,8 @@ function selAct(k){if(!SEL)return;const pid=SEL.pid,o=SEL.o;
 /* ================= objects: text, notes, images, audio ================= */
 function newText(o,x,y){if(!o.view.main)return;const w=Math.min(600,Math.max(200,x-20)),b={id:uid(),t:'text',x:Math.max(10,x-w),y:Math.max(0,y-SET.text.size*.8),w,size:SET.text.size,c:SET.text.c,text:''};
  (D.objs[o.pg.id]=D.objs[o.pg.id]||[]).push(b);renderObjs(o);focusText(o,b.id,true)}
+// Keep each resize handle at the bottom-left corner of its text box.
+function placeTxr(o){o.oo.querySelectorAll('.txr').forEach(h=>{const t=o.oo.querySelector(`.tx[data-id="${h.dataset.rs}"]`);if(t)h.style.top=(t.offsetTop+t.offsetHeight)+'px'})}
 function focusText(o,id,isNew){const el=o.oo.querySelector(`.tx[data-id="${id}"]`);if(!el)return;el.contentEditable='true';el._new=isNew;el.focus()}
 const pagesEl=$('#pages');
 {let mv=null;
@@ -1218,8 +1228,26 @@ const pagesEl=$('#pages');
   if(!b||Math.hypot(dx,dy)<1){renderObjs(m.o);return}
   const old=clone(b),nb={...clone(b),x:Math.max(-b.w+40,Math.min(960,b.x+dx)),y:Math.max(0,b.y+dy)};doOp({t:'ed',pid:m.o.pg.id,rmS:[],addS:[],rmO:[old],addO:[nb]})};
  pagesEl.addEventListener('pointerup',done);pagesEl.addEventListener('pointercancel',done);}
+// Delete a typed text with its red × (undo brings it back).
+pagesEl.addEventListener('pointerdown',e=>{const h=e.target.closest('.txd');if(!h)return;e.preventDefault();e.stopPropagation();const o=oOf(h);if(!o)return;
+ const id=h.dataset.del;
+ const b=objById(o.pg.id,id);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ setTimeout(()=>{const nb=objById(o.pg.id,id);if(nb)doOp({t:'ed',pid:o.pg.id,rmS:[],addS:[],rmO:[clone(nb)],addO:[]});else renderObjs(o);thumbDirty(o.pg.id);toast('دەقەکە سڕایەوە')},0)});
+// Resize a typed text box by dragging its corner handle.
+{let rs=null;
+ pagesEl.addEventListener('pointerdown',e=>{const h=e.target.closest('.txr');if(!h)return;e.preventDefault();e.stopPropagation();const o=oOf(h);if(!o)return;
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  const t=o.oo.querySelector(`.tx[data-id="${h.dataset.rs}"]`);if(!t)return;
+  try{h.setPointerCapture(e.pointerId)}catch(x){}rs={o,h,t,id:h.dataset.rs,x:e.clientX,y:e.clientY,pid:e.pointerId,L:t.offsetLeft,W:t.offsetWidth,H:t.offsetHeight}});
+ pagesEl.addEventListener('pointermove',e=>{if(!rs||e.pointerId!==rs.pid)return;e.preventDefault();const dx=e.clientX-rs.x,dy=e.clientY-rs.y,w=Math.max(50,rs.W-dx),hh=Math.max(20,rs.H+dy);
+  rs.t.style.left=(rs.L+rs.W-w)+'px';rs.t.style.width=w+'px';rs.t.style.minHeight=hh+'px';rs.h.style.left=(rs.L+rs.W-w)+'px';rs.h.style.top=(rs.t.offsetTop+rs.t.offsetHeight)+'px'});
+ const end=e=>{if(!rs||e.pointerId!==rs.pid)return;const m=rs;rs=null;const PW=m.o.el.clientWidth,b=objById(m.o.pg.id,m.id);
+  if(!b||Math.hypot(e.clientX-m.x,e.clientY-m.y)<2){renderObjs(m.o);return}
+  const w=m.t.offsetWidth/PW*1000,hh=parseFloat(m.t.style.minHeight)/PW*1000,right=b.x+b.w;
+  const nb={...clone(b),w:Math.max(30,w),x:right-Math.max(30,w),h:hh};doOp({t:'ed',pid:m.o.pg.id,rmS:[],addS:[],rmO:[clone(b)],addO:[nb]});thumbDirty(m.o.pg.id)};
+ pagesEl.addEventListener('pointerup',end);pagesEl.addEventListener('pointercancel',end);}
 pagesEl.addEventListener('focusin',e=>{const t=e.target.closest('.tx');if(!t)return;const o=oOf(t),b=o&&objById(o.pg.id,t.dataset.id);t._snap=t._new||!b?null:clone(b)});
-pagesEl.addEventListener('input',e=>{const t=e.target.closest('.tx');if(!t)return;const o=oOf(t),b=o&&objById(o.pg.id,t.dataset.id);if(b){b.text=t.innerText;saveSoon()}});
+pagesEl.addEventListener('input',e=>{const t=e.target.closest('.tx');if(!t)return;const o=oOf(t),b=o&&objById(o.pg.id,t.dataset.id);if(b){b.text=t.innerText;saveSoon();placeTxr(o)}});
 pagesEl.addEventListener('focusout',e=>{const t=e.target.closest('.tx');if(!t)return;const o=oOf(t);if(!o)return;const pid=o.pg.id,b=objById(pid,t.dataset.id);if(!b)return;const txt=t.innerText.replace(/\s+$/,'');b.text=txt;const snap=t._snap;t._new=false;
  const rm=()=>{const B=D.objs[pid];B.splice(B.indexOf(b),1)};
  setTimeout(()=>{if(!snap){if(!txt.trim()){rm();renderObjs(o)}else pushHist({t:'ed',pid,rmS:[],addS:[],rmO:[],addO:[clone(b)]})}
