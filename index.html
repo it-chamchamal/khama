@@ -1601,7 +1601,9 @@ $('#pickBk').addEventListener('change',e=>{const f=e.target.files[0];e.target.va
 // One entry point for files from the picker, from "Share → خامە" and from "Open with".
 async function importIncoming(fs){
  const pdfs=[],bks=[];
- for(const f of fs){if(await isKhama(f))bks.push(f);else if(/\.pdf$/i.test(f.name||'')||f.type==='application/pdf')pdfs.push(f)}
+ // WhatsApp and Telegram sometimes send a PDF without ".pdf" in its name, so also look at the file's first bytes.
+ const isPdf=async f=>{if(/\.pdf$/i.test(f.name||'')||f.type==='application/pdf')return true;try{return(await f.slice(0,5).text())==='%PDF-'}catch(e){return false}};
+ for(const f of fs){if(await isKhama(f))bks.push(f);else if(await isPdf(f))pdfs.push(f)}
  if(!pdfs.length&&!bks.length){toast('تەنها فایلی PDF و فایلی .khama دەکرێنەوە.');return}
  for(const f of bks)await restoreKhama(f);
  if(pdfs.length)await importPdfs(pdfs);
@@ -1645,8 +1647,10 @@ async function seed(){
  // Files sent with "Share → خامە" (Android): the service worker parked them in a cache and reopened the app with ?share.
  if(new URLSearchParams(location.search).has('share')){
   try{history.replaceState(null,'',location.pathname)}catch(e){}
-  try{const c=await caches.open('khama-share'),fs=[];for(const k of await c.keys()){const r=await c.match(k),b=await r.blob();fs.push(new File([b],decodeURIComponent(r.headers.get('x-name')||'file'),{type:b.type}))}
-   await caches.delete('khama-share');if(fs.length)importIncoming(fs)}catch(e){}
+  const how=new URLSearchParams(location.search).get('share');
+  if(how==='nosw')toast('ئەمجارە فایلەکە نەگەیشت، چونکە خامە هێشتا بە تەواوی ئامادە نەبوو. ئێستا ئامادەیە؛ تکایە دووبارە Share بکەرەوە.');
+  else try{const c=await caches.open('khama-share'),fs=[];for(const k of await c.keys()){const r=await c.match(k),b=await r.blob();let n='file';try{n=decodeURIComponent(r.headers.get('x-name')||'file')}catch(e){}fs.push(new File([b],n,{type:b.type||'application/pdf'}))}
+   await caches.delete('khama-share');if(fs.length)importIncoming(fs);else toast('فایلەکە نەگەیشت. تکایە دووبارە Share بکەرەوە.')}catch(e){toast('فایلەکە نەکرایەوە. تکایە دووبارە هەوڵ بدەرەوە.')}
  }
  // Files opened with "Open with → خامە" on a computer.
  if('launchQueue' in window)try{launchQueue.setConsumer(async p=>{if(p.files&&p.files.length){const fs=[];for(const h of p.files)try{fs.push(await h.getFile())}catch(e){}if(fs.length)importIncoming(fs)}})}catch(e){}

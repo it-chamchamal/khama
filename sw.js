@@ -1,18 +1,21 @@
 // خامە — service worker
 // هەر جارێک فایلەکانی ئەپەکە دەگۆڕیت، ژمارەی وەشانی خوارەوە زیاد بکە (بۆ نموونە khama-v12).
-const VERSION = 'khama-v11';
+const VERSION = 'khama-v12';
 const SHARE = 'khama-share';
-const SHELL = [
-  './', 'index.html', 'manifest.webmanifest',
-  'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js',
-  'lib/standard_fonts/LiberationSans-Regular.ttf',
-  'guide/khama-guide.pdf',
+// Without these the app cannot run, so the worker only installs when all of them load.
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js'];
+// Nice to have offline; a missing one must never stop the worker from installing
+// (otherwise "Share → خامە" falls through to GitHub and shows 404).
+const EXTRA = [
+  'lib/standard_fonts/LiberationSans-Regular.ttf', 'guide/khama-guide.pdf',
   'fonts/Vazirmatn-Regular.woff2', 'fonts/Vazirmatn-SemiBold.woff2', 'fonts/Vazirmatn-ExtraBold.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/telegram.png'
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(CORE).then(() => Promise.allSettled(EXTRA.map(u => c.add(u)))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -32,7 +35,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
 
   // "Share → خامە" on Android: keep the files for a moment, then open the app, which picks them up.
-  if (req.method === 'POST' && url.pathname.endsWith('/share-target')) {
+  if (req.method === 'POST' && /\/share-target\/?$/.test(url.pathname)) {
     e.respondWith((async () => {
       try {
         const form = await req.formData();
