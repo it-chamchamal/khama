@@ -181,7 +181,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </style>
 <div id="lib">
 <header class="topbar"><div class="tbin">
- <button class="ib" id="menuBtn" data-ic="all" aria-label="وانەکان" title="وانەکان"></button>
+ <button class="ib" id="menuBtn" data-ic="all" aria-label="فۆڵدەرەکان" title="فۆڵدەرەکان"></button>
  <div class="brand"><span class="logo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5zM13.5 7l3.5 3.5"/></svg></span><span><b>خامە</b><small>دەفتەر و مەلزەمەی دیجیتاڵ</small></span></div>
  <div class="searchw"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 110-13 6.5 6.5 0 010 13zM15.5 15.5L20 20"/></svg><input type="search" id="lq" placeholder="گەڕان بە ناوی مەلزەمە و دەفتەر…" dir="auto" aria-label="گەڕان بە ناوی فایل"></div>
  <div class="tbact">
@@ -195,7 +195,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
  <button id="newnb" hidden></button><button id="newfd" hidden></button>
 </div></header>
 <div class="libw">
- <aside class="sidebar" id="sidebar" aria-label="وانەکان">
+ <aside class="sidebar" id="sidebar" aria-label="فۆڵدەرەکان">
   <nav id="nav"></nav>
   <div class="sidefoot">
    <p>هەموو فایلەکانت تەنها لەسەر ئەم ئامێرە هەڵدەگیرێن و ئەپەکە بێ ئینتەرنێتیش کار دەکات.</p>
@@ -206,8 +206,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   <div class="hero2" id="hero2">
    <div class="htx">
     <h1>خامە</h1>
-    <p>مەلزەمەکانت بکەرەوە، بە قەڵەم لەسەریان بنووسە و بەپێی وانە ڕێکیان بخە. بێبەرامبەر و بێ ئینتەرنێت.</p>
-    <div class="hbtn"><button class="btn pri" data-h="pdf">کردنەوەی مەلزەمە</button><button class="btn" data-h="nb">دەفتەری نوێ</button><button class="btn" data-h="qs" id="heroQs">ڕێکخستنی قۆناغەکانم</button></div>
+    <p>مەلزەمەکانت بکەرەوە، بە قەڵەم لەسەریان بنووسە و لە فۆڵدەرەکانی خۆتدا ڕێکیان بخە. بێبەرامبەر و بێ ئینتەرنێت.</p>
+    <div class="hbtn"><button class="btn pri" data-h="pdf">کردنەوەی مەلزەمە</button><button class="btn" data-h="nb">دەفتەری نوێ</button></div>
    </div>
   <svg class="hart" viewBox="0 0 400 300" aria-hidden="true">
    <rect x="68" y="26" width="230" height="270" rx="10" fill="#d9def0"/>
@@ -341,7 +341,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
  <header class="bar">
   <button class="ib" id="back" data-ic="back" aria-label="گەڕانەوە بۆ کتێبخانە" title="کتێبخانە"></button>
   <div id="tabs" class="scroll"></div>
-  <button class="ib" id="bSubj" data-ic="folder" aria-label="وانەکان" title="وانەکان"></button>
+  <button class="ib" id="bSubj" data-ic="folder" aria-label="فۆڵدەرەکان" title="فۆڵدەرەکان"></button>
   <button class="ib" id="bSide" data-ic="grid" aria-label="پەڕەکان" title="پەڕەکان"></button>
   <button class="ib" id="bSearch" data-ic="search" aria-label="گەڕان" title="گەڕان"></button>
   <button class="ib" id="bLayers" data-ic="layers" aria-label="چینەکان" title="چینەکان"></button>
@@ -674,25 +674,8 @@ const FC=[['#2346d8','شین'],['#ff5a4e','سوور'],['#0a8f5b','سەوز'],['#
 const fCol=id=>{const f=S.folders.find(f=>f.id===id);return col(f&&f.c||'#2346d8')};
 const descendants=id=>{const out=new Set([id]);let ch=true;while(ch){ch=false;for(const f of S.folders)if(f.parent&&out.has(f.parent)&&!out.has(f.id)){out.add(f.id);ch=true}}return out};
 const fPath=id=>{const a=[];let f=S.folders.find(x=>x.id===id),g=0;while(f&&g++<20){a.unshift(f.name);f=S.folders.find(x=>x.id===f.parent)}return a.join(' › ')};
-// Levels: stage › semester › subject › anything below. Used only for wording and suggestions.
+// How deep a folder sits (0 = top level).
 const depthOf=id=>{let n=0,f=S.folders.find(x=>x.id===id),g=0;while(f&&f.parent&&g++<20){n++;f=S.folders.find(x=>x.id===f.parent)}return n};
-// Ready-made subject names for each kind of study; names the student already used come first.
-const ORD=['یەکەم','دووەم','سێیەم','چوارەم','پێنجەم','شەشەم','حەوتەم'];
-const FIELDS={med:{n:'پزیشکی',s:['Anatomy','Physiology','Biochemistry','Histology','Embryology','Pathology','Pharmacology','Microbiology','Medicine','Surgery','Pediatrics','Gynecology & Obstetrics','Community Medicine']},
- dent:{n:'ددانسازی',s:['Anatomy','Physiology','Oral Histology','Dental Materials','Prosthodontics','Operative Dentistry','Oral Surgery','Orthodontics','Periodontics','Pedodontics','Oral Medicine']},
- pharm:{n:'دەرمانسازی',s:['Pharmaceutical Chemistry','Pharmacognosy','Pharmaceutics','Pharmacology','Clinical Pharmacy','Biochemistry','Microbiology','Toxicology']},
- nurse:{n:'پەرستاری',s:['Anatomy','Physiology','Fundamentals of Nursing','Adult Nursing','Pediatric Nursing','Maternal Nursing','Mental Health Nursing','Community Health Nursing','Pharmacology']},
- it:{n:'IT / کۆمپیوتەر',s:['نێتۆرک','داتابەیس','ویب پرۆگرامینگ','O.O.P','ئۆپەرەیتینگ سیستەم','بیرکاری','ئەلگۆریزم','سیکیوریتی']},
- eng:{n:'ئەندازیاری',s:['بیرکاری','فیزیا','Engineering Drawing','Mechanics','Electrical Circuits','Strength of Materials','Thermodynamics']},
- gen:{n:'گشتی / هیتر',s:['کوردی','ئینگلیزی','عەرەبی','بیرکاری','مێژوو','کۆمپیوتەر']}};
-function subjSugg(parent){const have=new Set(S.folders.filter(f=>f.parent===parent).map(f=>f.name)),used=[];
- for(const f of S.folders)if(f.parent&&depthOf(f.id)===2&&!used.includes(f.name))used.push(f.name);
- return[...used,...((FIELDS[S.field]||FIELDS.gen).s)].filter((x,i,a)=>a.indexOf(x)===i&&!have.has(x)).slice(0,14)}
-const LV=[{one:'قۆناغ',add:'+ سمستەر',child:'سمستەر',sugg:['سمستەری یەکەم','سمستەری دووەم']},
- {one:'سمستەر',add:'+ وانە',child:'وانە',sugg:['نێتۆرک','داتابەیس','ویب پرۆگرامینگ','O.O.P','ئۆپەرەیتینگ سیستەم','بیرکاری']},
- {one:'وانە',add:'+ بەش',child:'بەش',sugg:['تیۆری','پراکتیک','لێکچەرەکان','پرسیارەکانی ئیمتیحان']}];
-const lvOf=id=>LV[Math.min(depthOf(id),2)];
-const NM=['قۆناغ','سمستەر','وانە','بەش'],nmOf=d=>NM[Math.min(d,3)];
 const folderOpts=()=>[['','بێ فۆڵدەر'],...folderTree().map(([f,d])=>[f.id,'— '.repeat(d)+f.name])];
 async function showLib(){await loadDocs();$('#ed').hidden=true;$('#lib').hidden=false;document.title='خامە';renderLib()}
 let navSeen=null;
@@ -710,19 +693,19 @@ function renderLib(){
   const kids=S.folders.some(x=>x.parent===f.id),op=kids&&openSet.has(f.id);
   return `<div class="nrow${f.id===view?' on':''}" style="padding-inline-start:${dep*22}px"><button data-v="${esc(f.id)}" aria-pressed="${f.id===view}"><i class="dot" style="--fc:${fCol(f.id)}"></i><span class="nm">${esc(f.name)}</span>${cntBadge(f.id,cnt(f.id))}</button>${kids?`<button class="chev" data-tog="${esc(f.id)}" aria-expanded="${op}" aria-label="${op?'داخستنی':'کردنەوەی'} ${esc(f.name)}">${svg(op?'down':'next')}</button>`:'<span class="chev sp"></span>'}</div>`+(op?branch(f.id,dep+1):'')}).join('');
  const tree0=branch(null,0);
- $('#nav').innerHTML=items.filter(x=>x[2]!=='folder').map(fixRow).join('')+`<div class="navh"><b>وانەکان</b><button class="ib sm" data-newf="1" aria-label="وانەی نوێ" title="وانەی نوێ">${svg('add')}</button></div>`+(tree0||'<p class="navempty">هێشتا هیچ قۆناغ و وانەیەکت نییە.</p><button class="btn pri" style="margin:0 12px 8px;width:calc(100% - 24px)" data-qs="1">ڕێکخستنی خێرای قۆناغەکان</button>');
+ $('#nav').innerHTML=items.filter(x=>x[2]!=='folder').map(fixRow).join('')+`<div class="navh"><b>فۆڵدەرەکان</b><button class="ib sm" data-newf="1" aria-label="فۆڵدەری نوێ" title="فۆڵدەری نوێ">${svg('add')}</button></div>`+(tree0||'<p class="navempty">هێشتا هیچ فۆڵدەرێکت نییە. بە + دروستی بکە.</p>');
  const isF=folderOk(view),title=view==='all'?'هەمووی':view==='unf'?'بێ فۆڵدەر':view==='trash'?'سەتڵی خۆڵ':fName(view);
  $('#vt').textContent=title;$('#upBtn').hidden=!isF;
  let acts='';
  if(view==='trash'&&docs.length>L.length)acts=`<button class="chip2" data-va="empty">بەتاڵکردنەوەی سەتڵ</button>`;
- if(isF){const dp=depthOf(view),L0=lvOf(view);acts=(dp<2?`<button class="chip2" data-va="sub" aria-pressed="true">${L0.add}</button>`:'')+`<button class="chip2" data-va="imp"${dp>=2?' aria-pressed="true"':''}>+ مەلزەمە</button><button class="chip2" data-va="nb">+ دەفتەر</button><button class="chip2" data-va="more">${svg('more')} دەستکاری</button>`}
+ if(isF)acts=`<button class="chip2" data-va="sub">+ فۆڵدەر</button><button class="chip2" data-va="imp" aria-pressed="true">+ مەلزەمە</button><button class="chip2" data-va="nb">+ دەفتەر</button><button class="chip2" data-va="more">${svg('more')} دەستکاری</button>`;
  $('#vacts').innerHTML=acts;
  let cr='';if(isF){const chain=[];let f=S.folders.find(x=>x.id===view),g=0;while(f&&g++<20){chain.unshift(f);f=S.folders.find(x=>x.id===f.parent)}
   cr=`<button data-fv="all">هەمووی</button>`+chain.map((f,i)=>`<span>‹</span>${i===chain.length-1?`<b>${esc(f.name)}</b>`:`<button data-fv="${esc(f.id)}">${esc(f.name)}</button>`}`).join('')}
  $('#crumbs').innerHTML=cr;
  const tileF=view==='all'?S.folders.filter(f=>!f.parent):isF?S.folders.filter(f=>f.parent===view):[];
  const tile=f=>{const c=cnt(f.id),sub=S.folders.filter(x=>x.parent===f.id).length;return `<div class="ftile" role="button" tabindex="0" data-fv="${esc(f.id)}" style="--fc:${fCol(f.id)}"><i class="tdot"></i><button class="tmore" data-fm="${esc(f.id)}" aria-label="کردارەکانی ${esc(f.name)}" title="گۆڕینی ناو، ڕەنگ، سڕینەوە">${svg('more')}</button><span class="ft"><b>${esc(f.name)}</b><small>${sub?`${kn(sub)} فۆڵدەر · `:''}${kn(c)} فایل</small></span></div>`};
- $('#tiles').innerHTML=(view==='all'||isF)?tileF.map(tile).join('')+`<button class="ftile add" data-newf="1">${svg('add')}<span>${view==='all'?'قۆناغ یان وانەی نوێ':lvOf(view).child+'ی نوێ'}</span></button>`:'';
+ $('#tiles').innerHTML=(view==='all'||isF)?tileF.map(tile).join('')+`<button class="ftile add" data-newf="1">${svg('add')}<span>فۆڵدەری نوێ</span></button>`:'';
  const q=norm($('#lq').value.trim());
  let list=view==='trash'?docs.filter(d=>d.trashed):view==='all'?L:view==='unf'?L.filter(d=>!folderOk(d.folder)):L.filter(d=>d.folder===view);
  if(q)list=(view==='trash'?docs.filter(d=>d.trashed):L).filter(d=>norm(d.title).includes(q)||norm(fName(d.folder)).includes(q));
@@ -734,9 +717,9 @@ function renderLib(){
  $('#lvBtn').innerHTML=svg(S.lv==='list'?'grid':'list');$('#lvBtn').hidden=recent||view==='trash';
  const n=streak(),m=S.mins[today()]||0;
  $('#streak').textContent=view==='trash'?'فایلە سڕاوەکان ٣٠ ڕۆژ لێرە دەمێننەوە.':`${kn(home?allN:list.length)} فایل`+(n?` · زنجیرەی خوێندن: ${kn(n)} ڕۆژ`:'')+(m?` · ئەمڕۆ ${kn(m)} خولەک`:'');
- $('#hero2').hidden=!(view==='all'&&!q);$('#heroQs').hidden=S.folders.length>0;
+ $('#hero2').hidden=!(view==='all'&&!q);
  const gh=$('#gh');gh.hidden=!(view==='all'||isF||q)||(isF&&!q&&!list.length&&S.folders.some(x=>x.parent===view));
- gh.innerHTML=q?`ئەنجامی گەڕان (${kn(list.length)})`:home?(recent?`دوایین فایلەکان${allN>list.length?`<button class="ghl" data-show="all">هەموو فایلەکان (${kn(allN)})</button>`:''}`:`هەموو فایلەکان<button class="ghl" data-show="recent">تەنها دوایینەکان</button>`):'مەلزەمە و دەفتەرەکانی ئەم وانەیە';
+ gh.innerHTML=q?`ئەنجامی گەڕان (${kn(list.length)})`:home?(recent?`دوایین فایلەکان${allN>list.length?`<button class="ghl" data-show="all">هەموو فایلەکان (${kn(allN)})</button>`:''}`:`هەموو فایلەکان<button class="ghl" data-show="recent">تەنها دوایینەکان</button>`):'فایلەکانی ئەم فۆڵدەرە';
  const bk=$('#bkBtn'),nb=needBackup();bk.classList.toggle('warn',nb);bk.title=nb?'باکئەپ: ماوەیەکە باکئەپت نەکردووە':'باکئەپ';
  $('#grid').innerHTML=list.map(d=>`<article class="card" data-id="${esc(d.id)}">
   <button class="open" data-act="open" aria-label="کردنەوەی ${esc(d.title)}">${d.thumb&&String(d.thumb).startsWith('data:image/')?`<img src="${esc(d.thumb)}" alt="">`:''}</button>
@@ -745,8 +728,7 @@ function renderLib(){
  const e=$('#empty');e.hidden=!!list.length;
  const kids=isF&&S.folders.some(x=>x.parent===view);
  if(isF&&!q&&!list.length&&kids)e.hidden=true;
- else if(isF&&!q&&!list.length&&depthOf(view)<2){const L0=lvOf(view);e.innerHTML=`<b>ئەم ${L0.one}ە هێشتا بەتاڵە</b><span>${L0.child}ەکانی تێدا دروست بکە، پاشان مەلزەمەکان بخەرە ناو هەر ${L0.child}ێک.</span><div class="ebtn"><button class="btn pri" data-ea="sub">${L0.add}</button><button class="btn" data-ea="imp">هێنانی مەلزەمە ڕاستەوخۆ</button></div>`}
- else if(isF&&!q&&!list.length){e.innerHTML=`<b>ئەم وانەیە هێشتا بەتاڵە</b><span>مەلزەمەکانت بهێنە ناوی، یان دەفتەرێک بۆ تێبینی دروست بکە.</span><div class="ebtn"><button class="btn pri" data-ea="imp">هێنانی مەلزەمە</button><button class="btn" data-ea="nb">دەفتەری نوێ</button><button class="btn" data-ea="sub">بەشێک لە ناویدا</button></div>`}
+ else if(isF&&!q&&!list.length){e.innerHTML=`<b>ئەم فۆڵدەرە بەتاڵە</b><span>مەلزەمە بهێنە ناوی، یان فۆڵدەرێکی تر لە ناویدا دروست بکە.</span><div class="ebtn"><button class="btn pri" data-ea="imp">+ مەلزەمە</button><button class="btn" data-ea="sub">+ فۆڵدەر</button><button class="btn" data-ea="nb">+ دەفتەر</button></div>`}
  else e.textContent=q?'هیچ فایلێک بەم ناوە نەدۆزرایەوە.':view==='trash'?'سەتڵی خۆڵ بەتاڵە. فایلە سڕاوەکان ٣٠ ڕۆژ لێرە دەمێننەوە.':isF?'ئەم وانەیە هێشتا هیچ مەلزەمەیەکی تێدا نییە. «زیادکردنی مەلزەمە» دابگرە.':'هیچ شتێک لێرە نییە. مەلزەمەیەک بکەرەوە یان دەفتەرێکی نوێ دروست بکە.';
 }
 $('#empty').addEventListener('click',e=>{const k=e.target.closest('[data-ea]')?.dataset.ea;if(k==='imp')importFrom();if(k==='nb')$('#newnb').click();if(k==='sub')newFolder(view)});
@@ -761,7 +743,7 @@ $('#crumbs').addEventListener('click',e=>{const b=e.target.closest('[data-fv]');
 $('#tiles').addEventListener('click',e=>{const m=e.target.closest('[data-fm]');if(m){e.stopPropagation();folderMenu(m.dataset.fm);return}const b=e.target.closest('[data-fv]');if(b){view=b.dataset.fv;$('#lq').value='';renderLib();scrollTo({top:$('.libw').offsetTop-8})}if(e.target.closest('[data-newf]'))newFolder(folderOk(view)?view:null)});
 $('#nav').addEventListener('click',e=>{
  const t=e.target.closest('[data-tog]');if(t){const id=t.dataset.tog,o=new Set(S.open||[]);o.has(id)?o.delete(id):o.add(id);S.open=[...o];saveMeta();renderLib();return}
- const b=e.target.closest('[data-v]');if(b){if(folderOk(b.dataset.v)){const o=new Set(S.open||[]);o.add(b.dataset.v);S.open=[...o];saveMeta()}view=b.dataset.v;$('#lq').value='';drawer(false);renderLib();scrollTo({top:0})}if(e.target.closest('[data-newf]')){drawer(false);newFolder(null)}if(e.target.closest('[data-qs]')){drawer(false);quickSetup()}});
+ const b=e.target.closest('[data-v]');if(b){if(folderOk(b.dataset.v)){const o=new Set(S.open||[]);o.add(b.dataset.v);S.open=[...o];saveMeta()}view=b.dataset.v;$('#lq').value='';drawer(false);renderLib();scrollTo({top:0})}if(e.target.closest('[data-newf]')){drawer(false);newFolder(null)}});
 {let lp=0,lpDone=false;const nv=$('#nav');
  nv.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-v]');if(b&&folderOk(b.dataset.v)){e.preventDefault();folderMenu(b.dataset.v)}});
  nv.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-v]');lpDone=false;if(!b||!folderOk(b.dataset.v)||e.pointerType==='mouse')return;lp=setTimeout(()=>{lpDone=true;folderMenu(b.dataset.v)},550)});
@@ -771,7 +753,7 @@ $('#nav').addEventListener('click',e=>{
 function drawer(on){document.body.classList.toggle('drawer',on);$('#scrim').hidden=!on}
 $('#menuBtn').onclick=()=>drawer(true);$('#scrim').onclick=()=>drawer(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('drawer'))drawer(false)});
-$('#newBtn').onclick=async()=>{const k=await menu('نوێ',[['pdf','کردنەوەی مەلزەمە (PDF)'],['nb','دەفتەری نوێ'],['fd','قۆناغ، سمستەر یان وانەی نوێ'],['qs','ڕێکخستنی خێرای هەموو قۆناغەکان']]);if(k==='qs')return quickSetup();
+$('#newBtn').onclick=async()=>{const k=await menu('نوێ',[['pdf','کردنەوەی مەلزەمە (PDF)'],['nb','دەفتەری نوێ'],['fd','فۆڵدەری نوێ']]);
  if(k==='pdf')importFrom();if(k==='nb')$('#newnb').click();if(k==='fd')newFolder(folderOk(view)?view:null)};
 $('#vacts').addEventListener('click',async e=>{
  const k=e.target.closest('[data-va]')?.dataset.va;if(!k)return;
@@ -783,55 +765,28 @@ $('#vacts').addEventListener('click',async e=>{
 });
 // Rename, recolour, add a sub-folder or delete a subject, from wherever it is shown.
 async function folderMenu(id){const f=S.folders.find(x=>x.id===id);if(!f)return;
- const k=await menu(f.name,[['ren','گۆڕینی ناو و ڕەنگ'],['mv','گواستنەوە بۆ ناو فۆڵدەرێکی تر'],['sub','فۆڵدەری ناوەوە'],['del','سڕینەوەی ئەم وانەیە',1]]);
+ const k=await menu(f.name,[['ren','گۆڕینی ناو و ڕەنگ'],['mv','گواستنەوە بۆ شوێنێکی تر'],['sub','فۆڵدەرێک لە ناویدا'],['del','سڕینەوەی ئەم فۆڵدەرە',1]]);
  if(k==='mv'){// A subject can go into any other folder, but not into itself or one of its own sub-folders.
   const bad=descendants(f.id),opts=[['','— سەرەوە (وانەی سەرەکی) —'],...folderTree().filter(([x])=>!bad.has(x.id)).map(([x,d])=>[x.id,'— '.repeat(d)+x.name])];
-  const v=await ask(`گواستنەوەی «${f.name}»`,[{type:'note',label:'بۆ کام فۆڵدەر؟ هەموو مەلزەمە و فۆڵدەرەکانی ناویشی لەگەڵی دەگوازرێنەوە.'},{id:'p',type:'fpick',label:'فۆڵدەر',value:f.parent||'',exclude:bad,top:'سەرەوە، وانەی سەرەکی بێت'},
-   {type:'note',label:'ئەگەر فۆڵدەرەکە هێشتا نییە، وەک «سمستەری ٢»، سەرەتا بە + ی «وانەکان» دروستی بکە.'}],'گواستنەوە');
+  const v=await ask(`گواستنەوەی «${f.name}»`,[{type:'note',label:'بۆ کام فۆڵدەر؟ هەموو مەلزەمە و فۆڵدەرەکانی ناویشی لەگەڵی دەگوازرێنەوە.'},{id:'p',type:'fpick',label:'فۆڵدەر',value:f.parent||'',exclude:bad,top:'هیچ فۆڵدەرێک، لە سەرەوە بێت'},
+   {type:'note',label:'ئەگەر فۆڵدەرەکە هێشتا نییە، سەرەتا بە + دروستی بکە.'}],'گواستنەوە');
   if(!v)return;const np=v.p||null;if(np===(f.parent||null))return;f.parent=np;
-  const o=new Set(S.open||[]);if(np)o.add(np);S.open=[...o];saveMeta();renderLib();toast(np?`گوازرایەوە بۆ ناو «${fName(np)}».`:'کرا بە وانەی سەرەکی.')}
+  const o=new Set(S.open||[]);if(np)o.add(np);S.open=[...o];saveMeta();renderLib();toast(np?`گوازرایەوە بۆ ناو «${fName(np)}».`:'گوازرایەوە بۆ سەرەوە.')}
  if(k==='sub')newFolder(f.id);
- if(k==='ren'){const v=await ask('دەستکاری وانە',[{id:'n',label:'ناو',value:f.name},{id:'c',type:'select',label:'ڕەنگ',value:f.c||'#2346d8',options:FC}],'پاشەکەوت');if(v&&v.n){f.name=v.n;f.c=v.c;saveMeta();renderLib()}}
+ if(k==='ren'){const v=await ask('دەستکاری فۆڵدەر',[{id:'n',label:'ناو',value:f.name},{id:'c',type:'select',label:'ڕەنگ',value:f.c||'#2346d8',options:FC}],'پاشەکەوت');if(v&&v.n){f.name=v.n;f.c=v.c;saveMeta();renderLib()}}
  if(k==='del'){const n=live().filter(d=>descendants(f.id).has(d.folder)).length;
-  if(!await confirmBox('سڕینەوەی وانە',`دڵنیایت دەتەوێت وانەی «${f.name}» بسڕیتەوە؟`+(n?` ${kn(n)} فایلی ناوی ناسڕدرێنەوە و دەگوازرێنەوە بۆ ${f.parent?'فۆڵدەری سەرەوە':'«بێ فۆڵدەر»'}.`:''),'بەڵێ، بیسڕەوە'))return;
+  if(!await confirmBox('سڕینەوەی فۆڵدەر',`دڵنیایت دەتەوێت فۆڵدەری «${f.name}» بسڕیتەوە؟`+(n?` ${kn(n)} فایلی ناوی ناسڕدرێنەوە و دەگوازرێنەوە بۆ ${f.parent?'فۆڵدەری سەرەوە':'«بێ فۆڵدەر»'}.`:''),'بەڵێ، بیسڕەوە'))return;
   for(const d of live().filter(d=>d.folder===f.id)){d.folder=f.parent||null;await store.put(d)}for(const c of S.folders.filter(c=>c.parent===f.id))c.parent=f.parent||null;S.folders=S.folders.filter(x=>x.id!==f.id);
-  if(view===f.id)view=f.parent||'all';saveMeta();renderLib();toast('وانەکە سڕایەوە.')}}
+  if(view===f.id)view=f.parent||'all';saveMeta();renderLib();toast('فۆڵدەرەکە سڕایەوە.')}}
 
 async function newFolder(parent){
- const dp=parent?depthOf(parent)+1:0,P0=parent?lvOf(parent):null,top=!parent;
- const title=top?'قۆناغ یان وانەی نوێ':`${nmOf(dp)}ی نوێ لە ناو «${fName(parent)}»`;
- const v=await ask(title,[
-  {id:'n',label:'ناو',value:'',ph:top?'بۆ نموونە: قۆناغی سێیەم':dp===1?'بۆ نموونە: سمستەری یەکەم':'بۆ نموونە: '+(((FIELDS[S.field]||FIELDS.gen).s)[0])},
-  {type:'sugg',target:'n',items:top?ORD.slice(0,6).map(o=>'قۆناغی '+o).filter(n=>!S.folders.some(f=>!f.parent&&f.name===n)):dp===2?subjSugg(parent):dp===1?ORD.slice(0,3).map(o=>'سمستەری '+o):P0.sugg},
-  ...(top?[{id:'sem',type:'select',label:'سمستەر لە ناو ئەم قۆناغەدا',value:String(S.semN??2),options:[['2','دوو سمستەر (یەکەم و دووەم)'],['1','یەک سمستەر'],['3','سێ سمستەر'],['0','هیچ، ساڵانەیە یان وانەیە']]}]:[]),
+ const v=await ask(parent?`فۆڵدەری نوێ لە ناو «${fName(parent)}»`:'فۆڵدەری نوێ',[
+  {id:'n',label:'ناو',value:'',ph:'ناوی فۆڵدەرەکە بنووسە'},
   {id:'c',type:'colors',label:'ڕەنگ',value:parent?fCol(parent):FC[S.folders.filter(x=>!x.parent).length%FC.length][0]},
-  {id:'p',type:'fpick',label:'لە ناو کام فۆڵدەر؟',top:'هیچیان، لە سەرەوە بێت',value:parent||''}],'دروستکردن');
+  {id:'p',type:'fpick',label:'لە ناو',top:'هیچ فۆڵدەرێک، لە سەرەوە بێت',value:parent||''}],'دروستکردن');
  if(!v||!v.n)return;const f={id:uid(),name:v.n.slice(0,100),parent:folderOk(v.p)?v.p:null,c:col(v.c||'#2346d8')};S.folders.push(f);
- const o=new Set(S.open||[]);if(f.parent)o.add(f.parent);
- let sems=[];if(!f.parent&&+v.sem>0){S.semN=+v.sem;sems=ORD.slice(0,+v.sem).map(x=>({id:uid(),name:'سمستەری '+x,parent:f.id,c:f.c}));S.folders.push(...sems);o.add(f.id)}else if(!f.parent&&v.sem==='0')S.semN=0;
- S.open=[...o];saveMeta();view=f.id;$('#lq').value='';renderLib();
- if(sems.length){const r=await ask(`«${f.name}» دروست کرا`,[{type:'note',label:`${sems.map(x=>x.name).join(' و ')}ی تێدا دروست کران. ئێستا وانەکان زیاد بکە:`}],null,{menu:true,cancel:'دواتر',extra:sems.map((x,i)=>['s'+i,'+ وانە لە '+x.name])});
-  const b=r&&r._btn;if(b&&b[0]==='s'){view=sems[+b.slice(1)].id;renderLib();newFolder(view)}return}
- afterCreate(f)}
-// Set up every stage (and its semesters) in one go, e.g. 6 stages for medicine.
-async function quickSetup(){
- const v=await ask('ڕێکخستنی خێرای قۆناغەکان',[
-  {type:'note',label:'هەموو قۆناغ و سمستەرەکانت بە یەکجار دروست دەکرێن. دواتر هەر وانەیەک بە کرتەیەک زیاد دەکەیت.'},
-  {id:'fl',type:'select',label:'بەشەکەت',value:S.field||'med',options:Object.entries(FIELDS).map(([k,x])=>[k,x.n])},
-  {id:'n',type:'select',label:'چەند قۆناغ؟',value:String(S.stN||6),options:[1,2,3,4,5,6,7].map(i=>[String(i),kn(i)+' قۆناغ'])},
-  {id:'w',type:'select',label:'ناوی هەر یەکێکیان',value:'قۆناغی',options:[['قۆناغی','قۆناغی یەکەم، دووەم…'],['ساڵی','ساڵی یەکەم، دووەم…'],['Stage','Stage 1, 2…']]},
-  {id:'sem',type:'select',label:'سمستەر لە ناو هەر قۆناغێکدا',value:String(S.semN??2),options:[['2','دوو سمستەر'],['1','یەک سمستەر'],['3','سێ سمستەر'],['0','هیچ، ساڵانەیە']]}],'دروستکردن');
- if(!v)return;S.field=v.fl;S.stN=+v.n;S.semN=+v.sem;let made=0;const o=new Set(S.open||[]);
- for(let i=0;i<+v.n;i++){const name=v.w==='Stage'?'Stage '+(i+1):v.w+' '+ORD[i];if(S.folders.some(f=>!f.parent&&f.name===name))continue;
-  const st={id:uid(),name,parent:null,c:FC[i%FC.length][0]};S.folders.push(st);made++;
-  for(let k=0;k<+v.sem;k++)S.folders.push({id:uid(),name:v.w==='Stage'?'Semester '+(k+1):'سمستەری '+ORD[k],parent:st.id,c:st.c})}
- S.open=[...o];saveMeta();view='all';renderLib();scrollTo({top:0});
- toast(made?`${kn(made)} قۆناغ دروست کران${+v.sem?` و هەر یەکەیان ${kn(+v.sem)} سمستەری تێدایە`:''}. قۆناغێک بکەرەوە و وانەکان زیاد بکە.`:'ئەم قۆناغانە پێشتر هەن.')}
-// Straight after a subject is made: what goes into it?
-async function afterCreate(f){const dp=depthOf(f.id),L0=LV[Math.min(dp,2)];
- const extra=dp<2?[['sub',L0.add+' لە ناویدا'],['pdf','هێنانی مەلزەمە (PDF)']]:[['pdf','هێنانی مەلزەمە (PDF)'],['nb','دەفتەری نوێ'],['again',`${nmOf(dp)}یەکی تر لە «${fName(f.parent)}»`]];
- const r=await ask(`«${f.name}» دروست کرا`,[{type:'note',label:'ئێستا چی دەکەیت؟'}],null,{menu:true,cancel:'دواتر',extra});
- const b=r&&r._btn;if(b==='pdf')importFrom();if(b==='nb')$('#newnb').click();if(b==='sub')newFolder(f.id);if(b==='again'){view=f.parent;renderLib();newFolder(f.parent)}}
+ if(f.parent){const o=new Set(S.open||[]);o.add(f.parent);S.open=[...o]}saveMeta();
+ if((f.parent||'all')!==view&&!(view==='all'&&!f.parent))view=f.parent||'all';$('#lq').value='';renderLib();toast(`فۆڵدەری «${f.name}» دروست کرا.`)}
 // Where is the PDF? The phone's own picker already reaches Google Drive, Downloads and the Files app.
 async function importFrom(){const where=folderOk(view)?` بۆ ناو «${fName(view)}»`:'';
  const r=await ask('هێنانی مەلزەمە'+where,[{type:'html',html:`<button type="button" class="src" data-src="dev"><b>مۆبایل، Google Drive یان فایلەکان</b><small>Downloads، Google Drive، فایلەکانی مۆبایل و کۆمپیوتەر</small></button><button type="button" class="src" data-src="cls"><b>Google Classroom یان تێلیگرام</b><small>ڕێنمایی بۆ ناردنی مەلزەمە لەو ئەپانەوە بۆ خامە</small></button>`}],null,{onOpen:(fm,done)=>fm.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>done({_btn:b.dataset.src}))});
@@ -843,19 +798,19 @@ async function classroomHelp(){const r=await ask('لە Google Classroom یان �
 $('#newfd').onclick=()=>newFolder(null);
 // One level up: from a sub-folder to its parent, from a top subject back to "all".
 $('#upBtn').onclick=()=>{const f=S.folders.find(x=>x.id===view);view=f&&f.parent&&folderOk(f.parent)?f.parent:'all';$('#lq').value='';renderLib();scrollTo({top:0})};
-$('#hero2').addEventListener('click',e=>{const k=e.target.closest('[data-h]')?.dataset.h;if(k==='pdf')importFrom();if(k==='nb')$('#newnb').click();if(k==='qs')quickSetup()});
+$('#hero2').addEventListener('click',e=>{const k=e.target.closest('[data-h]')?.dataset.h;if(k==='pdf')importFrom();if(k==='nb')$('#newnb').click()});
 $('#grid').addEventListener('click',async e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const d=docs.find(x=>x.id===b.closest('.card').dataset.id);if(!d)return;const a=b.dataset.act;
  if(a==='open')openDoc(d);
  if(a==='restore'){delete d.trashed;await store.put(d);renderLib()}
  if(a==='purge'){if(await confirmBox('سڕینەوەی یەکجاری',`«${d.title}» بە یەکجاری دەسڕدرێتەوە و ناگەڕێتەوە.`,'بیسڕەوە')){await purge(d,await store.all());showLib()}}
  if(a==='menu'){
-  const k=await menu(d.title,[['ren','گۆڕینی ناو'],['mv','گواستنەوە بۆ وانە یان سمستەرێکی تر'],...(d.guide?[]:[['pin',d.pin?'لابردنی هەڵواسین':'هەڵواسین لە سەرەوە'],['share','هاوبەشکردن / ناردن']]),['dup','دووبارەکردنەوە (کۆپی)'],['split','کردنەوە لە تەنیشت فایلێکی تر'],['trash','ناردن بۆ سەتڵی خۆڵ',1]]);
+  const k=await menu(d.title,[['ren','گۆڕینی ناو'],['mv','گواستنەوە بۆ فۆڵدەرێکی تر'],...(d.guide?[]:[['pin',d.pin?'لابردنی هەڵواسین':'هەڵواسین لە سەرەوە'],['share','هاوبەشکردن / ناردن']]),['dup','دووبارەکردنەوە (کۆپی)'],['split','کردنەوە لە تەنیشت فایلێکی تر'],['trash','ناردن بۆ سەتڵی خۆڵ',1]]);
   if(k==='pin'){d.pin=!d.pin;await store.put(d);showLib();toast(d.pin?'هەڵواسرا لە سەرەوە.':'هەڵواسینەکە لابرا.')}
   if(k==='share'){const how=await menu('هاوبەشکردنی «'+d.title+'»',[['pdf','وەک PDF، بۆ هەموو کەسێک (تێلیگرام، وەتسئاپ…)'],['kh','وەک فایلی خامە (.khama)، بۆ هاوڕێیەک کە خامەی هەیە']]);
    if(how==='pdf')exportPdf(d);if(how==='kh')shareDoc(d)}
   if(k==='ren'){const v=await ask('گۆڕینی ناو',[{id:'t',label:'ناو',value:d.title}],'پاشەکەوت');if(v&&v.t){d.title=v.t;await store.put(d);renderLib()}}
-  if(k==='mv'){const v=await ask(`گواستنەوەی «${d.title}»`,[{type:'note',label:'هەر قۆناغ، سمستەر یان وانەیەک هەڵبژێرە.'},{id:'f',type:'fpick',label:'بیگوازەرەوە بۆ:',value:d.folder||''}],'گواستنەوە');if(v){d.folder=folderOk(v.f)?v.f:null;await store.put(d);renderLib();toast(d.folder?`گوازرایەوە بۆ «${fPath(d.folder)}».`:'گوازرایەوە بۆ «بێ فۆڵدەر».')}}
+  if(k==='mv'){const v=await ask(`گواستنەوەی «${d.title}»`,[{id:'f',type:'fpick',label:'بیگوازەرەوە بۆ:',value:d.folder||''}],'گواستنەوە');if(v){d.folder=folderOk(v.f)?v.f:null;await store.put(d);renderLib();toast(d.folder?`گوازرایەوە بۆ «${fPath(d.folder)}».`:'گوازرایەوە بۆ «بێ فۆڵدەر».')}}
   if(k==='dup'){await store.put(dupDoc(d));showLib()}
   if(k==='split'){const o=live().filter(x=>x.id!==d.id);if(!o.length){toast('فایلێکی تر نییە.');return}const id=await menu('لە تەنیشت کام فایل؟',o.slice(0,20).map(x=>[x.id,x.title]));if(id){await openDoc(id);openSplit(d.id)}}
   if(k==='trash'){d.trashed=Date.now();S.tabs=S.tabs.filter(t=>t!==d.id);saveMeta();await store.put(d);renderLib();toast('نێردرا بۆ سەتڵی خۆڵ. ٣٠ ڕۆژ دەتوانیت بیگەڕێنیتەوە.')}
@@ -869,7 +824,7 @@ function dupDoc(d){const n=clone(d);n.id=uid();n.title=d.title+' (کۆپی)';n.c
 async function thumbFor(doc,files){const pg=doc.pages[0];if(!pg)return'';const W=300,H=Math.round(W*pg.h/pg.w),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
  try{if(pg.src==='pdf'){const pdf=files&&files.get(pg.f);if(pdf)await renderPdfTo(x,pdf,pg.n,W)}await drawOverlay(x,doc,pg,W,H,pg.src==='tpl')}catch(e){}return c.toDataURL('image/jpeg',.8)}
 $('#newnb').onclick=async()=>{
- const v=await ask('دەفتەری نوێ',[{id:'title',label:'ناو',value:'دەفتەری نوێ'},{id:'f',type:'fpick',label:'لە ناو کام وانە؟',value:folderOk(view)?view:''},{id:'tpl',type:'select',label:'جۆری پەڕە',value:'lined',options:Object.entries(TPL)},{id:'paper',type:'select',label:'ڕەنگی کاغەز',value:'#ffffff',options:Object.entries(PAPER)},{id:'n',type:'number',label:'ژمارەی پەڕە',value:3,min:1,max:100}],'دروستکردن');
+ const v=await ask('دەفتەری نوێ',[{id:'title',label:'ناو',value:'دەفتەری نوێ'},{id:'f',type:'fpick',label:'لە ناو کام فۆڵدەر؟',value:folderOk(view)?view:''},{id:'tpl',type:'select',label:'جۆری پەڕە',value:'lined',options:Object.entries(TPL)},{id:'paper',type:'select',label:'ڕەنگی کاغەز',value:'#ffffff',options:Object.entries(PAPER)},{id:'n',type:'number',label:'ژمارەی پەڕە',value:3,min:1,max:100}],'دروستکردن');
  if(!v)return;const n=Math.max(1,Math.min(100,parseInt(v.n)||3));
  const d=baseDoc({title:v.title||'دەفتەری نوێ',folder:v.f||null,pages:Array.from({length:n},()=>newPage(v.tpl,v.paper))});
  d.thumb=await thumbFor(d);await store.put(d);openDoc(d);
@@ -881,8 +836,8 @@ $('#pick').addEventListener('change',e=>{const fs=[...e.target.files];e.target.v
 async function importPdfs(fs){
  if(!pdfjs){toast('خوێنەری PDF بار نەبوو. پەیوەندی ئینتەرنێتەکەت بپشکنە و لاپەڕەکە نوێ بکەرەوە.');return}
  let folder=folderOk(view)?view:'',title=null;
- if(fs.length===1){const v=await ask('مەلزەمەی نوێ',[{id:'title',label:'ناو',value:fs[0].name.replace(/\.pdf$/i,'')},{id:'f',type:'fpick',label:'بیخەرە ناو کام وانە؟',value:folder}],'زیادکردن');if(!v)return;folder=v.f;title=v.title}
- else if(!folderOk(view)){const v=await ask(`${kn(fs.length)} مەلزەمە`,[{id:'f',type:'fpick',label:'بیانخەرە ناو کام وانە؟',value:folder}],'زیادکردن');if(!v)return;folder=v.f}
+ if(fs.length===1){const v=await ask('مەلزەمەی نوێ',[{id:'title',label:'ناو',value:fs[0].name.replace(/\.pdf$/i,'')},{id:'f',type:'fpick',label:'بیخەرە ناو کام فۆڵدەر؟',value:folder}],'زیادکردن');if(!v)return;folder=v.f;title=v.title}
+ else if(!folderOk(view)){const v=await ask(`${kn(fs.length)} مەلزەمە`,[{id:'f',type:'fpick',label:'بیانخەرە ناو کام فۆڵدەر؟',value:folder}],'زیادکردن');if(!v)return;folder=v.f}
  let ok=0,last=null;
  for(let i=0;i<fs.length;i++){const f=fs[i];
   try{busy(fs.length>1?`مەلزەمەی ${kn(i+1)} لە ${kn(fs.length)} دەخوێنرێتەوە…`:'مەلزەمەکە دەخوێنرێتەوە…');const r=await readPdf(f);
@@ -1312,7 +1267,7 @@ function addTypedPage(){if(!V)return;const at=curIdx+1,last=D.pages[curIdx],pg=n
  setTimeout(()=>{const o=pageO(pg.id);if(o){renderObjs(o);focusText(o,b.id,true)}},120)}
 
 /* ================= side panel ================= */
-const STABS=[['subjects','وانەکان','folder'],['thumbs','پەڕەکان','grid'],['marks','نیشانەکان','bm'],['annots','تێبینییەکان','annot'],['outline','پێڕست','list'],['search','گەڕان','search'],['layers','چینەکان','layers']];
+const STABS=[['subjects','فۆڵدەرەکان','folder'],['thumbs','پەڕەکان','grid'],['marks','نیشانەکان','bm'],['annots','تێبینییەکان','annot'],['outline','پێڕست','list'],['search','گەڕان','search'],['layers','چینەکان','layers']];
 const isSideOn=()=>$('#ed').classList.contains('side-on');
 function openSide(t){if(isSideOn()&&sideTab===t){$('#ed').classList.remove('side-on');layoutView(V);return}sideTab=t;$('#ed').classList.add('side-on');renderSide();layoutView(V);layoutView(SV)}
 $('#bSide').onclick=()=>openSide('thumbs');$('#bSubj').onclick=()=>openSide('subjects');$('#bSearch').onclick=()=>openSide('search');$('#bLayers').onclick=()=>openSide('layers');
