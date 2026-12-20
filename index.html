@@ -81,9 +81,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #nav .nrow{display:flex;align-items:center;border-radius:10px;min-height:44px}
 #nav .nrow:hover{background:var(--bg)}
 #nav .nrow.on{background:rgba(35,70,216,.09)}
-#nav button[data-v]{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:start;padding:0 12px;white-space:nowrap;color:var(--ink);font-size:15px}
-#nav button[data-v] svg.i{color:var(--band);width:22px;height:22px}
-#nav button[data-v] .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+#nav button[data-v],#nav button[data-sv]{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:start;padding:0 12px;white-space:nowrap;color:var(--ink);font-size:15px}
+#nav button[data-v] svg.i,#nav button[data-sv] svg.i{color:var(--band);width:22px;height:22px}
+#nav button[data-v] .nm,#nav button[data-sv] .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
 #nav .nrow.on button[data-v]{color:var(--band);font-weight:600}
 #nav .cnt{flex:none;font-size:12px;font-weight:600;color:var(--band);background:rgba(35,70,216,.14);border-radius:10px;padding:0 8px;line-height:20px}
 #nav .dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--fc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
@@ -222,7 +222,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
    <g transform="rotate(38 320 150)"><rect x="306" y="40" width="28" height="190" rx="9" fill="#2346d8"/><rect x="306" y="62" width="28" height="12" fill="#fff" opacity=".35"/><path d="M306 230l14 36 14-36z" fill="#f6d1b8"/><path d="M315 254l5 12 5-12z" fill="#15171c"/></g>
   </svg>
   </div>
-  <div id="study"></div>
   <div class="shead">
    <div class="ttl"><button class="ib" id="upBtn" data-ic="back" aria-label="گەڕانەوە بۆ دواوە" title="گەڕانەوە بۆ دواوە" hidden></button><div class="tin"><h2 id="vt">هەمووی</h2><span id="streak"></span></div></div>
    <div id="vacts"></div>
@@ -430,19 +429,8 @@ body.dropping #lib::after{content:"PDFەکان لێرە دابنێ";position:fix
 #sheet .sg button>span{flex:1;display:block;min-width:0}
 #sheet .sg button small{display:block;color:var(--mut);font-size:12px}
 #busy{display:grid;place-items:center;z-index:30;color:#fff;font-size:18px;font-weight:600;text-align:center;padding:20px}
-/* study strip on home: flashcards + exam countdown */
-#study{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}
-#study[hidden]{display:none}
-@media(max-width:700px){#study{grid-template-columns:1fr}}
-.stc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.stc h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
-.stc h3 svg{width:22px;height:22px;color:var(--band);flex:none}
-.stc .sub{color:var(--mut);font-size:13px;margin:0}
-.stc .sb{display:flex;gap:8px;flex-wrap:wrap}
-.exl{display:flex;flex-wrap:wrap;gap:8px}
-.exc{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px;display:flex;flex-direction:column;align-items:flex-start;cursor:pointer;color:var(--ink);font:inherit;min-width:90px;text-align:start}
-.exc b{font-size:20px;line-height:1.2;color:var(--band)}.exc.soon b{color:#d7263d}
-.exc span{font-size:12px;color:var(--mut);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav .cnt.hot{background:#d7263d;color:#fff}
+#menuBtn{position:relative}#menuBtn.dot::after{content:"";position:absolute;top:8px;inset-inline-end:8px;width:9px;height:9px;border-radius:50%;background:#d7263d;box-shadow:0 0 0 2px var(--card)}
 #deep .gh{margin-top:22px}
 #deep .row2{display:block;width:100%;text-align:start;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:0 0 8px;cursor:pointer;font-size:14px;color:var(--ink)}
 #deep .row2 small{display:block;color:var(--mut);font-size:13px;margin-top:3px;overflow-wrap:anywhere}
@@ -747,7 +735,7 @@ function renderLib(){
   const kids=S.folders.some(x=>x.parent===f.id),op=kids&&openSet.has(f.id);
   return `<div class="nrow${f.id===view?' on':''}" style="padding-inline-start:${dep*22}px"><button data-v="${esc(f.id)}" aria-pressed="${f.id===view}"><i class="dot" style="--fc:${fCol(f.id)}"></i><span class="nm">${esc(f.name)}</span>${cntBadge(f.id,cnt(f.id))}</button>${kids?`<button class="chev" data-tog="${esc(f.id)}" aria-expanded="${op}" aria-label="${op?'داخستنی':'کردنەوەی'} ${esc(f.name)}">${svg(op?'down':'next')}</button>`:'<span class="chev sp"></span>'}</div>`+(op?branch(f.id,dep+1):'')}).join('');
  const tree0=branch(null,0);
- $('#nav').innerHTML=items.filter(x=>x[2]!=='folder').map(fixRow).join('')+`<div class="navh"><b>فۆڵدەرەکان</b><button class="ib sm" data-newf="1" aria-label="فۆڵدەری نوێ" title="فۆڵدەری نوێ">${svg('add')}</button></div>`+(tree0||'<p class="navempty">هێشتا هیچ فۆڵدەرێکت نییە. بە + دروستی بکە.</p>');
+ $('#nav').innerHTML=items.filter(x=>x[2]!=='folder').map(fixRow).join('')+studyRows()+`<div class="navh"><b>فۆڵدەرەکان</b><button class="ib sm" data-newf="1" aria-label="فۆڵدەری نوێ" title="فۆڵدەری نوێ">${svg('add')}</button></div>`+(tree0||'<p class="navempty">هێشتا هیچ فۆڵدەرێکت نییە. بە + دروستی بکە.</p>');
  const isF=folderOk(view),title=view==='all'?'هەمووی':view==='unf'?'بێ فۆڵدەر':view==='trash'?'سەتڵی خۆڵ':fName(view);
  $('#vt').textContent=title;$('#upBtn').hidden=!isF;
  let acts='';
@@ -772,7 +760,7 @@ function renderLib(){
  const n=streak(),m=S.mins[today()]||0;
  $('#streak').textContent=view==='trash'?'فایلە سڕاوەکان ٣٠ ڕۆژ لێرە دەمێننەوە.':`${kn(home?allN:list.length)} فایل`+(n?` · زنجیرەی خوێندن: ${kn(n)} ڕۆژ`:'')+(m?` · ئەمڕۆ ${kn(m)} خولەک`:'');
  $('#hero2').hidden=!(view==='all'&&!q);
- renderStudy(view==='all'&&!q);
+ renderStudy();
  clearTimeout(deepT);if(q.length>=2&&view!=='trash')deepT=setTimeout(()=>deepSearch($('#lq').value.trim()),250);else{deepSeq++;$('#deep').innerHTML=''}
  const gh=$('#gh');gh.hidden=!(view==='all'||isF||q)||(isF&&!q&&!list.length&&S.folders.some(x=>x.parent===view));
  gh.innerHTML=q?`ئەنجامی گەڕان (${kn(list.length)})`:home?(recent?`دوایین فایلەکان${allN>list.length?`<button class="ghl" data-show="all">هەموو فایلەکان (${kn(allN)})</button>`:''}`:`هەموو فایلەکان<button class="ghl" data-show="recent">تەنها دوایینەکان</button>`):'فایلەکانی ئەم فۆڵدەرە';
@@ -798,6 +786,7 @@ let lqT=0;$('#lq').addEventListener('input',()=>{clearTimeout(lqT);lqT=setTimeou
 $('#crumbs').addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(b){view=b.dataset.fv;$('#lq').value='';renderLib()}});
 $('#tiles').addEventListener('click',e=>{const m=e.target.closest('[data-fm]');if(m){e.stopPropagation();folderMenu(m.dataset.fm);return}const b=e.target.closest('[data-fv]');if(b){view=b.dataset.fv;$('#lq').value='';renderLib();scrollTo({top:$('.libw').offsetTop-8})}if(e.target.closest('[data-newf]'))newFolder(folderOk(view)?view:null)});
 $('#nav').addEventListener('click',e=>{
+ const sv=e.target.closest('[data-sv]');if(sv){drawer(false);if(sv.dataset.sv==='rev')openReview();else examsList();return}
  const t=e.target.closest('[data-tog]');if(t){const id=t.dataset.tog,o=new Set(S.open||[]);o.has(id)?o.delete(id):o.add(id);S.open=[...o];saveMeta();renderLib();return}
  const b=e.target.closest('[data-v]');if(b){if(folderOk(b.dataset.v)){const o=new Set(S.open||[]);o.add(b.dataset.v);S.open=[...o];saveMeta()}view=b.dataset.v;$('#lq').value='';drawer(false);renderLib();scrollTo({top:0})}if(e.target.closest('[data-newf]')){drawer(false);newFolder(null)}});
 {let lp=0,lpDone=false;const nv=$('#nav');
@@ -1673,18 +1662,22 @@ $('#rev').addEventListener('click',async e=>{const b=e.target.closest('button');
 addEventListener('keydown',e=>{if($('#rev').hidden)return;if(e.key==='Escape')closeRev();if(e.key===' '&&!RV.show&&RV.q[RV.i]){e.preventDefault();RV.show=true;renderRev()}});
 
 /* ================= home: review + exam countdown ================= */
-function renderStudy(on){const el=$('#study');el.hidden=!on;if(!on)return;
- S.exams=(S.exams||[]).filter(x=>dayDiff(x.date,today())<=30);
- const due=dueCards().length,tot=allCards().length;
- const ex=(S.exams||[]).map(x=>[x,dayDiff(today(),x.date)]).filter(([,n])=>n>=0).sort((a,b)=>a[1]-b[1]);
- el.innerHTML=`<div class="stc"><h3>${svg('card')}پێداچوونەوە</h3><p class="sub">${tot?(due?`${kn(due)} کارت ئەمڕۆ چاوەڕێی پێداچوونەوەن (لە ${kn(tot)} کارت).`:`ئەمڕۆ هیچ کارتێک نییە. هەموو ${kn(tot)} کارتەکەت لە کاتی خۆیاندا دێنەوە.`):'لە ناو مەلزەمەیەک بە لاسۆ دەوری بەشێک بکێشە و «+ کارت» دابگرە. خامە خۆی ڕۆژانە پێت پیشان دەداتەوە.'}</p>${tot?`<div class="sb"><button class="btn${due?' pri':''}" data-st="rev">${due?'دەست پێبکە':'پێداچوونەوەی هەموویان'}</button></div>`:''}</div>`+
- `<div class="stc"><h3>${svg('cal')}تاقیکردنەوەکان</h3>${ex.length?`<div class="exl">${ex.map(([x,n])=>`<button class="exc${n<=3?' soon':''}" data-ex="${esc(x.id)}"><b>${n===0?'ئەمڕۆ':n===1?'سبەی':kn(n)+' ڕۆژ'}</b><span>${esc(x.name)}</span></button>`).join('')}</div>`:'<p class="sub">ڕۆژی تاقیکردنەوەکانت دابنێ بۆ ئەوەی بزانیت چەند ڕۆژت ماوە.</p>'}<div class="sb"><button class="btn" data-st="exam">+ تاقیکردنەوە</button></div></div>`}
+// Review and exams sit in the side list (the ☰ menu on a phone), so the home page stays as it was.
+function examsSorted(){S.exams=(S.exams||[]).filter(x=>dayDiff(x.date,today())<=30);return S.exams.map(x=>[x,dayDiff(today(),x.date)]).filter(([,n])=>n>=0).sort((a,b)=>a[1]-b[1])}
+const daysLeft=n=>n===0?'ئەمڕۆ':n===1?'سبەی':kn(n)+' ڕۆژ';
+function studyRows(){const due=dueCards().length,ex=examsSorted(),nx=ex[0];
+ return `<div class="nrow"><button data-sv="rev">${svg('card')}<span class="nm">پێداچوونەوە</span>${due?`<small class="cnt hot">${kn(due)}</small>`:''}</button></div>`+
+  `<div class="nrow"><button data-sv="ex">${svg('cal')}<span class="nm">تاقیکردنەوەکان</span>${nx?`<small class="cnt${nx[1]<=3?' hot':''}">${daysLeft(nx[1])}</small>`:''}</button></div>`}
+function renderStudy(){const due=dueCards().length;$('#menuBtn').classList.toggle('dot',due>0)}
+async function examsList(){const ex=examsSorted();
+ const k=await menu('تاقیکردنەوەکان',[...ex.map(([x,n])=>[x.id,`${x.name} · ${n===0?'ئەمڕۆیە':n===1?'سبەینێیە':kn(n)+' ڕۆژی ماوە'}`]),['add','+ تاقیکردنەوەی نوێ']]);
+ if(k==='add')return examDlg();const x=(S.exams||[]).find(y=>y.id===k);if(x)examDlg(x)}
 async function examDlg(x){const v=await ask(x?'دەستکاریی تاقیکردنەوە':'تاقیکردنەوەی نوێ',[{id:'n',label:'ناوی وانە یان تاقیکردنەوە',value:x?x.name:'',ph:'بۆ نموونە: Anatomy'},{id:'d',type:'date',label:'ڕێکەوت',value:x?x.date:addDays(7)}],'پاشەکەوت',x?{extra:[['del','سڕینەوە',1]]}:{});
  if(!v)return;S.exams=S.exams||[];if(v._btn==='del'){S.exams=S.exams.filter(y=>y.id!==x.id);saveMeta();renderLib();return}
  if(!v.n||!/^\d{4}-\d\d-\d\d$/.test(v.d)){toast('ناو و ڕێکەوت بنووسە.');return}
  if(x){x.name=v.n.slice(0,80);x.date=v.d}else S.exams.push({id:uid(),name:v.n.slice(0,80),date:v.d});saveMeta();renderLib();
  const n=dayDiff(today(),v.d);toast(n>0?`${kn(n)} ڕۆژ ماوە بۆ «${v.n}». سەرکەوتوو بیت!`:'پاشەکەوت کرا.')}
-$('#study').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st==='rev')openReview();if(b.dataset.st==='exam')examDlg();if(b.dataset.ex){const x=(S.exams||[]).find(y=>y.id===b.dataset.ex);if(x)examDlg(x)}});
+
 
 /* ================= search inside every file ================= */
 // The text of each PDF is read once and kept (files never change), so later searches are instant.
