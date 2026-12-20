@@ -1,6 +1,6 @@
 // خامە — service worker
-// هەر جارێک فایلەکانی ئەپەکە دەگۆڕیت، ژمارەی وەشانی خوارەوە زیاد بکە (بۆ نموونە khama-v13).
-const VERSION = 'khama-v13';
+// هەر جارێک فایلەکانی ئەپەکە دەگۆڕیت، ژمارەی وەشانی خوارەوە زیاد بکە (بۆ نموونە khama-v14).
+const VERSION = 'khama-v14';
 const SHARE = 'khama-share';
 // Without these the app cannot run, so the worker only installs when all of them load.
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js'];
